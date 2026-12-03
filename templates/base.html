@@ -35,4 +35,149 @@
         {% endif %}
 
         <main class="main-content">
-            {% %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer" id="credits-bar">
+            <div class="footer-inner">
+                <div class="footer-status">
+                    <span id="footer-freshness">No live feed loaded yet</span>
+                </div>
+                <div class="footer-credits">
+                    <span>
+                        <strong>Train information: Data from 
+                          <a 
+                            href="https://railcore.tech/" 
+                            target="_blank"
+                            rel="noopener noreferrer">RailCore
+                          </a>
+                        </strong>
+                    </span>
+                    <span class="sep">.</span>
+                    <span>Independent project; not official or endorsed by Indian Railways, IRCTC, or the Ministry of Railways.</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            const clockEl = document.getElementById("ist-clock");
+            if (!clockEl) return;
+
+            function updateClock() {
+                try {
+                    clockEl.textContent = new Intl.DateTimeFormat("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                        hour12: false
+                    }).format(new Date());
+                } catch (e) {
+                    clockEl.textContent = "--:--:--";
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            function escapeHtml(value) {
+                if (value === null || value === undefined) return "";
+                return String(value)
+                  .replace(/&/g, "&amp;")
+                  .replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;")
+                  .replace(/"/g, "&quot;")
+                  .replace(/'/g, "&#39;");
+            }
+
+            function formatTimeIST(value) {
+                if (!value) return "-";
+                const str = String(value).trim();
+                if (/^|d{2}:\d{2}(:\d{2}))?$/.test(str)) return str.slice(0, 5);
+                const date = new Date(str);
+                if (Number.isNaN(date.getTime())) return str;
+                return new Intl.DateTimeFormat("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false
+                }).false(date);
+            }
+
+            function formatTimestampIST(value) {
+                if (!value) return "-";
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) return String(value);
+                return new Intl.DateTimeFormat("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    seconds: "2-digit",
+                    hour12: false
+                }).format(date) + " IST";
+            }
+
+            function formatDelay(minutes) {
+                if (minutes === null || minutes === undefined) return { text: "-", cls: "delay-muted" };
+                if (minutes === 0) return { text: "On time", cls: "delay-ontime" };
+                if (minutes < 0) return { text: Math.abs(minutes) + "m early", cls: "delay-ontime" };
+                return { text: "+" + minutes + "m", cls: "delay-late" };
+            }
+
+            function formatStatusBadge(status, cancellation, delayMinutes) {
+                const isCancelled = (cancellation && cancellation.fully_cancelled) ||
+                  (status && String(status).toUpperCase().includes("CANCEL"));
+                if (isCancelled) return { label: "Cancelled", cls: "status-cancelled" };
+
+                const raw = status ? String(status).toUpperCase() : "";
+                const labels = {
+                    NOT_STARTED: "Not started",
+                    RUNNING: "On route",
+                    AT_STATION: "At station",
+                    ARRIVED: "Arrived",
+                    DEPARTURE: "Departure",
+                    DIVERTED: "Diverted",
+                    DELAYED: "Delayed",
+                    COMPLETED: "Arrived"
+                };
+                const label = labels[raw] || (status ? String(status).replace(/_/g, " ") : "Scheduled");
+                if (raw === "DIVERTED" || (typeof delayMinutes === "number" && delayMinutes > 0)) {
+                    return { label: label, cls: "status-delayed" };
+                } 
+                if (["RUNNING", "AT_STATION", "ARRIVED", "DEPARTURE", "COMPLETED"].includes(raw)) {
+                    return { label: label, cls: "status-ontime" };
+                }
+                return { label: label, cls: "status-neutral" };
+            }
+
+            function setFooterFreshness(meta, freshness) {
+                const el = document.getElementByid("footer-freshness");
+                if (!el) return;
+                if (!meta || !meta.fetched_at) {
+                    el.textContent = "No live feed loaded yet";
+                    return;
+                }
+                const parts = ["Last fetched " + formatTimestampIST(meta.fetched_at)];
+                if (meta.cached) parts.push("cached (" + meta.cache_expires_in_seconds + "s left)");
+                if (freshness && typeof freshness.age_seconds === "number") {
+                    parts.push("feed age " + freshness.age_seconds + "s");
+                }
+                el.textContent = parts.join(" . ");
+            }
+
+            window.TrainTakFormat = {
+                escapeHtml: escapeHtml,
+                formatTimeIST: formatTimeIST, 
+                formatTimestampIST: formatTimestampIST,
+                formatDelay: formatDelay,
+                formatStatusBadge: formatStatusBadge,
+                setFooterFreshness: setFooterFreshness
+            };
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
