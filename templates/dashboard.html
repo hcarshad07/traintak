@@ -1,9 +1,5 @@
 {% extends "base.html" %}
 {% block title %}TrainTak - Station Board{% endblock %}
-{% block head_extra %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-{% endblock %}
-{% block page_title %}Station Board{% endblock %}
 {% block topbar_context %}
 <span id = "header-station-badge" class="station-pill {% if not initial_station %}is-hidden{% endif %}">
     {{ initial_station }}
@@ -11,7 +7,7 @@
 {% endblock %}
 {% block topbar_search %}
 <div class="station-search" id="station-search-box">
-    <label for="station-search-input" class="sr-only">Search search by name, city or code</label>
+    <label for="station-search-input" class="sr-only">Search station by name or code</label>
     <div class="search-input-wrap">
         <input
           type="text"
@@ -47,18 +43,18 @@
         <div class="summary-heading">
             <span 
               id="summary-station-code"
-              class="code-badge">{{ initial_station or "_" }}
+              class="code-badge">{{ initial_station or "-" }}
             </span>
             <h2 
               id="summary-station-name"
               class="summary-name"
             >
-              {% if initial_station %}Loading station board...{% else %} Select a railway{% endif %}
+              {% if initial_station %}Loading station board...{% else %} Select a railway station{% endif %}
             </h2>
         </div>
         <p id="summary-window-note" class="summary-meta">
           {% if api_configured %}
-            Search by station name, city, alias, or code to load the 4-hour arrival and departure board.
+            Search by station name or code to load arrivals and departures.
           {% else %}
             Search search and live boards require a RailCore key in <code>.env</code>.
           {% endif %}
@@ -67,7 +63,7 @@
     <div class="summary-counts" id="summary-counts">
         <div class="count-item">
             <span class="count-label">In window</span>
-            <span class="count-value mono" id="count-total">-<</span>
+            <span class="count-value mono" id="count-total">-</span>
         </div>
         <div class="count-item">
             <span class="count-label">Arrivals</span>
@@ -87,17 +83,13 @@
         </div>
     </div>
 </section>
-
-<div 
-  class="board-split"
-  id="dashboard-root"
-  data-initial-station="{{ initial_station }}"
-  data-window-hours="{{ wondow_hours }}"
+<section 
+    class="board-panel"
+    id="dashboard-root"
+    data-initial-station="{{ initial_station }}"
+    data-window-hours="{{ window_hours }}"
+    aria-label="Station arrival and departure timetable"
 >
-    <section 
-      class="board-panel"
-      aria-label="Station arrival and departure timetable"
-    >
         <div class="board-toolbar">
             <div class="tab-group" role="tablist" aria-label="Board direction">
                 <button 
@@ -116,7 +108,7 @@
                   id="tab-departures"
                   data-tab="departures"
                   role="tab"
-                  arai-selected="false"
+                  aria-selected="false"
                 >
                   Departures <span class="tab-count mono" id="tab-count-departures">0</span>
                 </button>
@@ -148,7 +140,7 @@
 
         <div class="timetable-wrap is-hidden" id="timetable-wrap">
             <table class="timetable">
-                <thread>
+                <thead>
                     <tr>
                         <th scope="col" class="col-time">Time (IST)</th>
                         <th scope="col" class="col-train">Train &amp; Route</th>
@@ -161,88 +153,8 @@
             </table>
         </div>
     </section>
-    
-    <aside class="support-panel" aria-label=Selected train details and position">
-        <div class="support-section">
-            <div class="support-header">
-                <h3 class="support-title">Selected Train</h3>
-                <a id="open-full-train-empty" class="text-link is-hidden" href="#">Full timeline &rearr;</a>
-            </div>
-
-            <div id="selected-train-empty" class="support-empty">
-              Select a row on the station board to fetch that train's current running status and last reported position.
-            </div>
-
-            <div id="selected-train-loading" class="support-empty is-hidden">
-              Loading train status...
-            </div>
-
-            <div id="selected-train-error" class="support-error is-hidden"></div>
-
-            <div id="selected-train-body" class="selected-train-body is-hidden">
-                <div class="train-head-row">
-                    <div>
-                        <div class="train-id-line">
-                            <span id="sel-train-number" class="mono train-num-lg"></span>
-                            <span id="sel-train-date" class="mono run-date-tag"></span>
-                        </div>
-                        <div id="sel-train-name" class="train-name-lg"></span>
-                    </div>
-                    <span id=" sel-train-status" class="status-badge"></span>
-                </div>
-
-                <p id="sel-train-status-text" class="status-summary-line"></p>
-
-                <dl class="facts-grid">
-                    <div class="fact-cell">
-                        <dt>Current Station</dt>
-                        <dd id="sel-current-station">-</dd>
-                    </div>
-                    <div class="fact-cell">
-                        <dt>Reported Delay</dt>
-                        <dd id="sel-delay" class="mono">-</dd>
-                    </div>
-                    <div class="fact-cell">
-                        <dt>Next Stop</dt>
-                        <dd id="sel-next-stop">-</dd>
-                    </div>
-                    <div class="fact-cell">
-                        <dt>Destination ETA</dt>
-                        <dd id="sel-dest-eta" class="mono">-</dd>
-                    </div>
-                </dl>
-                <div class="sel-meta-row">
-                    <span id="sel-last-reported">Last reported: -</span>
-                    <span id="sel-freshness"></span>
-                </div>
-            </div>
-        </div>
-
-        <div class="support-section map-section">
-            <div class="support-header">
-                <h3 class="support-title">Last Reported Position</h3>
-                <span id="map-coords-label" class="mono coords-label"></span>
-            </div>
-
-            <div id="map-empty" class="map-empty">
-              No reported coordinates to display. A map appears only when RailCore returns a train's latitude and longitude.
-            </div>
-
-            <div 
-              id="train-map-container" 
-              class="map-container is-hidden" 
-              aria-label="Map showing last reported train position"
-            >
-            <div id="map-note" class="map-note is-hidden">
-              Marker shows last reported position from RailCore, not a guaranteed live GPS stream.
-            </div>
-        </div>
-    </aside>
-</div>
 {% endblock %}
 
 {% block scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="{{ url_for('static', filename='js/map.js') }}"></script>
-<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v='20261202') }}"></script>
 {% endblock %}
