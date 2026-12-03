@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TrainTak - Station Board{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261202') }}">
+</head>
+<body data-api-configured="{{ 'true' if api_configured else 'false' }}">
+    <div class="workspace">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="topbar-title-group">
+                    <a href="{{ url_for('dashboard') }}" class="brand">TrainTak</a>
+                    <span class="brand-sub">Station Board</span>
+                    {% block topbar_context %}{% endblock %}
+                </div>
+
+                <div class="topbar-controls">
+                    {% block topbar_search %}{% endblock %}
+                    <div class="ist-clock" title="Indian Standard Time">
+                        <span class="clock-label">IST</span>
+                        <span id="ist-clock" class="mono">--:--:--</span>
+                    </div>
+                    <a href="#credits-bar" class="header-link">Credits</a>
+                </div>
+            </div>
+        </header>
+
+        {% if not api_configured %}
+        <div class="notice-banner notice-setup" role="status">
+            <div class="notice-title">Live data is not connected yet. Add your RailCore key to <code>.env</code> to load train info.</div>
+            <div class="notice-sub">Copy <code>.env.example</code> to <code>.env</code>, set <code>RAILCORE_KEY=your-key_here</code>, and restart Flask. No simulated train data is displayed while disconnected.</div>
+        </div>
+        {% endif %}
+
+        <main class="main-content">
+            {% %}
