@@ -1,10 +1,5 @@
 {% extends "base.html" %}
 {% block title %}TrainTak - Station Board{% endblock %}
-{% block topbar_context %}
-<span id = "header-station-badge" class="station-pill {% if not initial_station %}is-hidden{% endif %}">
-    {{ initial_station }}
-</span>
-{% endblock %}
 {% block topbar_search %}
 <div class="station-search" id="station-search-box">
     <label for="station-search-input" class="sr-only">Search station by name or code</label>
@@ -17,12 +12,6 @@
           autocomplete="off"
           value="{{ initial_station }}"
         >
-        <button 
-          type="button" 
-          id="station-search-clear" 
-          class="search-clear is-hidden"
-          aria-label="Clear search">&times;
-        </button>
     </div>
     <div 
       id="station-search-results"
@@ -43,7 +32,9 @@
         <div class="summary-heading">
             <span 
               id="summary-station-code"
-              class="code-badge">{{ initial_station or "-" }}
+              class="code-badge {% if not initial_station %}is-hidden{% endif %}"
+            >
+              {{ initial_station }}
             </span>
             <h2 
               id="summary-station-name"
@@ -56,7 +47,7 @@
           {% if api_configured %}
             Search by station name or code to load arrivals and departures.
           {% else %}
-            Search search and live boards require a RailCore key in <code>.env</code>.
+            Station search and live boards require a RailCore key in <code>.env</code>.
           {% endif %}
         </p>
     </div>
@@ -99,8 +90,9 @@
                   data-tab="arrivals"
                   role="tab"
                   aria-selected="true"
+                  disabled
                 >
-                  Arrivals <span class="tab-count mono" id="tab-count-arrivals">0</span>
+                  Arrivals
                 </button>
                 <button
                   type="button"
@@ -109,8 +101,9 @@
                   data-tab="departures"
                   role="tab"
                   aria-selected="false"
+                  disabled
                 >
-                  Departures <span class="tab-count mono" id="tab-count-departures">0</span>
+                  Departures
                 </button>
             </div>
 
@@ -124,12 +117,6 @@
                 <button type="button" id="refresh-board-btn" class="btn-secondary" disabled>Refresh</button>
             </div>
         </div>
-
-        <div id="board-meta-bar" class="board-meta-bar is-hidden">
-            <span id="board-fetched-label"></span>
-            <span id="board-cache-label" class="cache-tag"></span>
-        </div>
-
         <div id="board-feedback" class="panel-state">
             {% if api_configured %}
               Search for a station above (for example, <code>NDLS</code>, <code>CSMT</code>, <code>HWH</code>) to inspect arrivals and departures.
@@ -148,13 +135,13 @@
                         <th scope="col" class="col-platform">Platform</th> 
                         <th scope="col" class="col-status">Status</th>
                     </tr>
-                </thread>
-                <tbody id =""timetable-body></tbody>
+                </thead>
+                <tbody id ="timetable-body"></tbody>
             </table>
         </div>
     </section>
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/dashboard.js', v='20261202') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v='20261205') }}"></script>
 {% endblock %}

@@ -45,7 +45,7 @@ class MemoryCache:
         with self._lock:
             self._store.clear()
 
-    def prune_expired_locked(self, now):
+    def _prune_expired_locked(self, now):
         expired = [
             k for k, v in self._store.items()
             if (now - v["stored_at"]) > MAX_CACHE_AGE_SECONDS

@@ -88,7 +88,7 @@ def parse_cancellation(raw):
         return None
     return {
         "status": raw.get("status"),
-        "fully_cancellation": bool(raw.get("fully_cancelled")),
+        "fully_cancelled": bool(raw.get("fully_cancelled")),
         "message": raw.get("message"),
     }
 
@@ -156,7 +156,7 @@ def cached_fetch(cache_key, ttl_seconds, path, params, normalizer):
         return {
             "data": cached["data"],
             "meta": {
-                "caches": True,
+                "cached": True,
                 "fetched_at": cached["fetched_at"],
                 "cache_expires_in_seconds": cached["expires_in_seconds"],
             },
@@ -176,18 +176,19 @@ def cached_fetch(cache_key, ttl_seconds, path, params, normalizer):
 
 def normalize_station_search(payload):
     data = payload.get("data") or {}
+    raw_stations = data.get("results") or data.get("stations") or []
     stations = []
-    for item in data.get("stations") or []:
+    for item in raw_stations:
         if not isinstance(item, dict):
             continue
         code = item.get("station_code")
-        name = item.get("station_name")
+        name = item.get("station_name") or item.get("display_name")
         if code or name:
             stations.append({
                 "station_code": code,
                 "station_name": name,
-                "city_name": item.get("city_name"),
-                "state_code": item.get("state_code"),
+                "city_name": item.get("city_name") or item.get("city"),
+                "state_code": item.get("state_code") or item.get("state"),
             })
     return {"query": data.get("query"), "count": len(stations), "stations": stations}
 
@@ -208,18 +209,19 @@ def normalize_station_board(payload, requested_station_code):
             "train_type": item.get("train_type"),
             "start_date": item.get("start_date"),
             "stop_type": item.get("stop_type"),
-            "schedule_arrival": item.get("schedule_arrival"),
+            "status": item.get("status"),
+            "scheduled_arrival": item.get("scheduled_arrival"),
             "estimated_arrival": item.get("estimated_arrival"),
             "arrival_delay_minutes": parse_int(item.get("arrival_delay_minutes")),
             "scheduled_departure": item.get("scheduled_departure"),
             "estimated_departure": item.get("estimated_departure"),
             "departure_delay_minutes": parse_int(item.get("departure_delay_minutes")),
-            "timing_basis": item.get("timig_basis"),
+            "timing_basis": item.get("timing_basis"),
             "platform_number": item.get("platform_number"),
             "platform_basis": item.get("platform_basis"),
             "current_station_code": item.get("current_station_code"),
-            "departured_current_station": item.get("departured_current_station"),
-            "canellation": parse_cancellation(item.get("cancellation")),
+            "departed_current_station": item.get("departed_current_station"),
+            "cancellation": parse_cancellation(item.get("cancellation")),
             "confidence": item.get("confidence"),
             "last_reported_at": item.get("last_reported_at"),
         })

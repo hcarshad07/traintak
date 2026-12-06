@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}TrainTak - Station Board{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261202') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261205') }}">
 </head>
 <body data-api-configured="{{ 'true' if api_configured else 'false' }}">
     <div class="workspace">
@@ -94,7 +94,7 @@
             function formatTimeIST(value) {
                 if (!value) return "-";
                 const str = String(value).trim();
-                if (/^|d{2}:\d{2}(:\d{2}))?$/.test(str)) return str.slice(0, 5);
+                if (/^\d{2}:\d{2}(:\d{2})?$/.test(str)) return str.slice(0, 5);
                 const date = new Date(str);
                 if (Number.isNaN(date.getTime())) return str;
                 return new Intl.DateTimeFormat("en-IN", {
@@ -102,7 +102,7 @@
                     hour: "2-digit",
                     minute: "2-digit",
                     hour12: false
-                }).false(date);
+                }).format(date);
             }
 
             function formatTimestampIST(value) {
@@ -115,7 +115,7 @@
                     month: "short",
                     hour: "2-digit",
                     minute: "2-digit",
-                    seconds: "2-digit",
+                    second: "2-digit",
                     hour12: false
                 }).format(date) + " IST";
             }
@@ -130,31 +130,35 @@
             function formatStatusBadge(status, cancellation, delayMinutes) {
                 const isCancelled = (cancellation && cancellation.fully_cancelled) ||
                   (status && String(status).toUpperCase().includes("CANCEL"));
-                if (isCancelled) return { label: "Cancelled", cls: "status-cancelled" };
-
+                if (isCancelled) {
+                    return { label: "Cancelled", cls: "status-cancelled" };
+                }
                 const raw = status ? String(status).toUpperCase() : "";
                 const labels = {
                     NOT_STARTED: "Not started",
-                    RUNNING: "On route",
+                    ON_ROUTE: "On route",
                     AT_STATION: "At station",
                     ARRIVED: "Arrived",
-                    DEPARTURE: "Departure",
+                    DEPARTED: "Departed",
                     DIVERTED: "Diverted",
-                    DELAYED: "Delayed",
-                    COMPLETED: "Arrived"
+                    SEVERELY_DELAYED: "Severely Delayed",
+                    UNKNOWN: "Unknown"
                 };
                 const label = labels[raw] || (status ? String(status).replace(/_/g, " ") : "Scheduled");
-                if (raw === "DIVERTED" || (typeof delayMinutes === "number" && delayMinutes > 0)) {
-                    return { label: label, cls: "status-delayed" };
-                } 
-                if (["RUNNING", "AT_STATION", "ARRIVED", "DEPARTURE", "COMPLETED"].includes(raw)) {
-                    return { label: label, cls: "status-ontime" };
+                if (
+                    ["DIVERTED", "SEVERELY_DELAYED"].includes(raw) ||
+                    (typeof delayMinutes === "number" && delayMinutes > 0)
+                ) {
+                    return { label, cls: "status-delayed" };
                 }
+                if (["ON_ROUTE", "AT_STATION", "ARRIVED", "DEPARTED"].includes(raw)) {
+                    return { label: label, cls: "status-ontime" };
                 return { label: label, cls: "status-neutral" };
+                }
             }
 
             function setFooterFreshness(meta, freshness) {
-                const el = document.getElementByid("footer-freshness");
+                const el = document.getElementById("footer-freshness");
                 if (!el) return;
                 if (!meta || !meta.fetched_at) {
                     el.textContent = "No live feed loaded yet";
