@@ -22,7 +22,6 @@
                         <span class="clock-label">IST</span>
                         <span id="ist-clock" class="mono">--:--:--</span>
                     </div>
-                    <a href="#credits-bar" class="header-link">Credits</a>
                 </div>
             </div>
         </header>
@@ -44,17 +43,13 @@
                     <span id="footer-freshness">No live feed loaded yet</span>
                 </div>
                 <div class="footer-credits">
-                    <span>
-                        <strong>Train information: Data from 
-                          <a 
-                            href="https://railcore.tech/" 
-                            target="_blank"
-                            rel="noopener noreferrer">RailCore
-                          </a>
-                        </strong>
-                    </span>
-                    <span class="sep">.</span>
-                    <span>Independent project; not official or endorsed by Indian Railways, IRCTC, or the Ministry of Railways.</span>
+                    <strong>Train information: Data from 
+                        <a 
+                          href="https://railcore.tech/" 
+                          target="_blank"
+                          rel="noopener noreferrer">RailCore
+                        </a>
+                    </strong>
                 </div>
             </div>
         </footer>
@@ -153,8 +148,8 @@
                 }
                 if (["ON_ROUTE", "AT_STATION", "ARRIVED", "DEPARTED"].includes(raw)) {
                     return { label: label, cls: "status-ontime" };
-                return { label: label, cls: "status-neutral" };
                 }
+                return { label: label, cls: "status-neutral" };
             }
 
             function setFooterFreshness(meta, freshness) {
