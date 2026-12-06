@@ -6,6 +6,12 @@ A simple Flask-based Indian Railways dashboard Web appilication.
 - **Status Filter & Refresh:** Filter trains by `All`, `Delayed`, `On time`, or `Cancelled`, and reload the page with `Refresh` button.
 -**In memory Cache:** Caches RailCore responses briefly in `services/cache.py` to avoid duplicate API requests.
 
+## Live Demo link
+https://drive.google.com/file/d/1KzCrjQFUQUyCNv8IwqHTjJRer6dzYBwv/view?usp=sharing
+
+## Live Host Link
+https://traintak.onrender.com/
+
 ## Local Setup
 ```bash
 python -m venv .venv
